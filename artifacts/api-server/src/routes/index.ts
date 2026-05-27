@@ -1,8 +1,48 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
+import dashboardRouter from "./dashboard";
+import modelsRouter from "./models";
+import datasetsRouter from "./datasets";
+import watchlistRouter from "./watchlist";
+import templatesRouter from "./templates";
+import secRouter from "./sec";
+import promptsRouter from "./prompts";
+import portfoliosRouter from "./portfolios";
+import scenariosRouter from "./scenarios";
+import transcriptsRouter from "./transcripts";
+import memosRouter from "./memos";
+import kpisRouter from "./kpis";
+import macroRouter from "./macro";
+import riskRouter from "./risk";
+import ratiosRouter from "./ratios";
+import workspacesRouter from "./workspaces";
+import alertsRouter from "./alerts";
+import auditRouter from "./audit";
+import marketRouter from "./market";
+import openaiRouter from "./openai";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(dashboardRouter);
+router.use(modelsRouter);
+router.use(datasetsRouter);
+router.use(watchlistRouter);
+router.use(templatesRouter);
+router.use(secRouter);
+router.use(promptsRouter);
+router.use(portfoliosRouter);
+router.use(scenariosRouter);
+router.use(transcriptsRouter);
+router.use(memosRouter);
+router.use(kpisRouter);
+router.use(macroRouter);
+router.use(riskRouter);
+router.use(ratiosRouter);
+router.use(workspacesRouter);
+router.use(alertsRouter);
+router.use(auditRouter);
+router.use(marketRouter);
+router.use(openaiRouter);
 
 export default router;

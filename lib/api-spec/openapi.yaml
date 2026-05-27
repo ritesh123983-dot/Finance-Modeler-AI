@@ -1,22 +1,40 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FinModel Pro - AI-powered financial modeling platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: openai
+  - name: models
+  - name: datasets
+  - name: watchlist
+  - name: templates
+  - name: sec
+  - name: prompts
+  - name: portfolios
+  - name: scenarios
+  - name: simulations
+  - name: transcripts
+  - name: memos
+  - name: kpis
+  - name: macro
+  - name: risk
+  - name: ratios
+  - name: workspaces
+  - name: alerts
+  - name: audit
+  - name: market
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +42,1363 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── OpenAI Conversations ──────────────────────────────────────────────────
+  /openai/conversations:
+    get:
+      operationId: listOpenaiConversations
+      tags: [openai]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiConversation"
+    post:
+      operationId: createOpenaiConversation
+      tags: [openai]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversation"
+
+  /openai/conversations/{id}:
+    get:
+      operationId: getOpenaiConversation
+      tags: [openai]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteOpenaiConversation
+      tags: [openai]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /openai/conversations/{id}/messages:
+    get:
+      operationId: listOpenaiMessages
+      tags: [openai]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiMessage"
+    post:
+      operationId: sendOpenaiMessage
+      tags: [openai]
+      summary: Send a message and get streaming AI response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiMessageInput"
+      responses:
+        "200":
+          description: SSE stream
+          content:
+            text/event-stream: {}
+
+  # ── Financial Models ──────────────────────────────────────────────────────
+  /models:
+    get:
+      operationId: listModels
+      tags: [models]
+      summary: List all financial models
+      responses:
+        "200":
+          description: List of models
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FinancialModel"
+    post:
+      operationId: createModel
+      tags: [models]
+      summary: Create a financial model
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinancialModelInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialModel"
+
+  /models/{id}:
+    get:
+      operationId: getModel
+      tags: [models]
+      summary: Get a financial model
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Model
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialModel"
+    patch:
+      operationId: updateModel
+      tags: [models]
+      summary: Update a financial model
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinancialModelUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialModel"
+    delete:
+      operationId: deleteModel
+      tags: [models]
+      summary: Delete a financial model
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /models/{id}/versions:
+    get:
+      operationId: listModelVersions
+      tags: [models]
+      summary: Get version history for a model
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Version history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ModelVersion"
+
+  /models/summary:
+    get:
+      operationId: getModelsSummary
+      tags: [models]
+      summary: Models summary stats
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelsSummary"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [models]
+      summary: Dashboard KPI stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  # ── Datasets ──────────────────────────────────────────────────────────────
+  /datasets:
+    get:
+      operationId: listDatasets
+      tags: [datasets]
+      summary: List all datasets
+      responses:
+        "200":
+          description: Datasets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Dataset"
+    post:
+      operationId: createDataset
+      tags: [datasets]
+      summary: Create a dataset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DatasetInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dataset"
+
+  /datasets/{id}:
+    get:
+      operationId: getDataset
+      tags: [datasets]
+      summary: Get a dataset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dataset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dataset"
+    patch:
+      operationId: updateDataset
+      tags: [datasets]
+      summary: Update a dataset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DatasetUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dataset"
+    delete:
+      operationId: deleteDataset
+      tags: [datasets]
+      summary: Delete a dataset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Watchlist ─────────────────────────────────────────────────────────────
+  /watchlist:
+    get:
+      operationId: getWatchlist
+      tags: [watchlist]
+      summary: Get watchlist
+      responses:
+        "200":
+          description: Watchlist items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WatchlistItem"
+    post:
+      operationId: addWatchlistItem
+      tags: [watchlist]
+      summary: Add ticker to watchlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WatchlistItemInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WatchlistItem"
+
+  /watchlist/{id}:
+    delete:
+      operationId: removeWatchlistItem
+      tags: [watchlist]
+      summary: Remove from watchlist
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed
+
+  # ── Templates ─────────────────────────────────────────────────────────────
+  /templates:
+    get:
+      operationId: listTemplates
+      tags: [templates]
+      summary: List CFI-style templates
+      responses:
+        "200":
+          description: Templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ModelTemplate"
+
+  /templates/{id}:
+    get:
+      operationId: getTemplate
+      tags: [templates]
+      summary: Get a template
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Template
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ModelTemplate"
+
+  # ── SEC Filings ───────────────────────────────────────────────────────────
+  /sec/search:
+    get:
+      operationId: searchSecFilings
+      tags: [sec]
+      summary: Search SEC EDGAR filings
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: formType
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SecFiling"
+
+  /sec/filings/{id}/analyze:
+    post:
+      operationId: analyzeSecFiling
+      tags: [sec]
+      summary: AI-analyze a SEC filing via SSE stream
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SecAnalysisInput"
+      responses:
+        "200":
+          description: SSE stream
+          content:
+            text/event-stream: {}
+
+  /sec/saved:
+    get:
+      operationId: listSavedSecAnalyses
+      tags: [sec]
+      summary: List saved SEC analyses
+      responses:
+        "200":
+          description: Saved analyses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedSecAnalysis"
+
+  # ── AI Prompts ────────────────────────────────────────────────────────────
+  /prompts/suggestions:
+    get:
+      operationId: listPromptSuggestions
+      tags: [prompts]
+      summary: List prompt suggestions by category
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: role
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Suggestions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PromptSuggestion"
+
+  /prompts/workflows:
+    get:
+      operationId: listWorkflowTemplates
+      tags: [prompts]
+      summary: List workflow templates for analysts/IB/PE/ER
+      responses:
+        "200":
+          description: Workflows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkflowTemplate"
+
+  # ── Portfolios ────────────────────────────────────────────────────────────
+  /portfolios:
+    get:
+      operationId: listPortfolios
+      tags: [portfolios]
+      summary: List all portfolios
+      responses:
+        "200":
+          description: Portfolios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Portfolio"
+    post:
+      operationId: createPortfolio
+      tags: [portfolios]
+      summary: Create a portfolio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortfolioInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Portfolio"
+
+  /portfolios/{id}:
+    get:
+      operationId: getPortfolio
+      tags: [portfolios]
+      summary: Get portfolio with holdings
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Portfolio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Portfolio"
+    patch:
+      operationId: updatePortfolio
+      tags: [portfolios]
+      summary: Update a portfolio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortfolioUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Portfolio"
+    delete:
+      operationId: deletePortfolio
+      tags: [portfolios]
+      summary: Delete a portfolio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /portfolios/{id}/holdings:
+    get:
+      operationId: listHoldings
+      tags: [portfolios]
+      summary: List holdings in a portfolio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Holdings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Holding"
+    post:
+      operationId: addHolding
+      tags: [portfolios]
+      summary: Add a holding to portfolio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HoldingInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Holding"
+
+  /portfolios/{id}/performance:
+    get:
+      operationId: getPortfolioPerformance
+      tags: [portfolios]
+      summary: Get portfolio performance metrics
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Performance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioPerformance"
+
+  # ── Scenarios ─────────────────────────────────────────────────────────────
+  /scenarios:
+    get:
+      operationId: listScenarios
+      tags: [scenarios]
+      summary: List scenarios for sensitivity analysis
+      responses:
+        "200":
+          description: Scenarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Scenario"
+    post:
+      operationId: createScenario
+      tags: [scenarios]
+      summary: Create a scenario analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScenarioInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scenario"
+
+  /scenarios/{id}:
+    get:
+      operationId: getScenario
+      tags: [scenarios]
+      summary: Get a scenario with results
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Scenario
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scenario"
+    delete:
+      operationId: deleteScenario
+      tags: [scenarios]
+      summary: Delete a scenario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Monte Carlo ───────────────────────────────────────────────────────────
+  /simulations/montecarlo:
+    post:
+      operationId: runMonteCarlo
+      tags: [simulations]
+      summary: Run a Monte Carlo simulation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MonteCarloInput"
+      responses:
+        "200":
+          description: Simulation results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonteCarloResult"
+
+  /simulations:
+    get:
+      operationId: listSimulations
+      tags: [simulations]
+      summary: List saved simulations
+      responses:
+        "200":
+          description: Simulations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Simulation"
+
+  # ── Transcripts ───────────────────────────────────────────────────────────
+  /transcripts:
+    get:
+      operationId: listTranscripts
+      tags: [transcripts]
+      summary: List earnings call transcripts
+      responses:
+        "200":
+          description: Transcripts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transcript"
+    post:
+      operationId: createTranscript
+      tags: [transcripts]
+      summary: Upload / save a transcript
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranscriptInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transcript"
+
+  /transcripts/{id}/analyze:
+    post:
+      operationId: analyzeTranscript
+      tags: [transcripts]
+      summary: AI-analyze transcript via SSE stream
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TranscriptAnalysisInput"
+      responses:
+        "200":
+          description: SSE stream
+          content:
+            text/event-stream: {}
+
+  # ── Investment Memos ──────────────────────────────────────────────────────
+  /memos:
+    get:
+      operationId: listMemos
+      tags: [memos]
+      summary: List investment memos and pitch decks
+      responses:
+        "200":
+          description: Memos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InvestmentMemo"
+    post:
+      operationId: createMemo
+      tags: [memos]
+      summary: Create an investment memo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvestmentMemoInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvestmentMemo"
+
+  /memos/{id}:
+    get:
+      operationId: getMemo
+      tags: [memos]
+      summary: Get a memo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Memo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvestmentMemo"
+    patch:
+      operationId: updateMemo
+      tags: [memos]
+      summary: Update a memo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvestmentMemoUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvestmentMemo"
+    delete:
+      operationId: deleteMemo
+      tags: [memos]
+      summary: Delete a memo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /memos/{id}/generate:
+    post:
+      operationId: generateMemo
+      tags: [memos]
+      summary: AI-generate memo content via SSE stream
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemoGenerateInput"
+      responses:
+        "200":
+          description: SSE stream
+          content:
+            text/event-stream: {}
+
+  # ── KPIs ──────────────────────────────────────────────────────────────────
+  /kpis:
+    get:
+      operationId: listKpis
+      tags: [kpis]
+      summary: List tracked KPIs
+      responses:
+        "200":
+          description: KPIs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KpiMetric"
+    post:
+      operationId: createKpi
+      tags: [kpis]
+      summary: Add a KPI to track
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KpiMetricInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KpiMetric"
+
+  /kpis/{id}:
+    patch:
+      operationId: updateKpi
+      tags: [kpis]
+      summary: Update a KPI value or target
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KpiMetricUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KpiMetric"
+    delete:
+      operationId: deleteKpi
+      tags: [kpis]
+      summary: Delete a KPI
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Macro Data ────────────────────────────────────────────────────────────
+  /macro/indicators:
+    get:
+      operationId: listMacroIndicators
+      tags: [macro]
+      summary: List tracked macro/economic indicators
+      responses:
+        "200":
+          description: Indicators
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MacroIndicator"
+
+  /macro/indicators/{id}:
+    get:
+      operationId: getMacroIndicator
+      tags: [macro]
+      summary: Get macro indicator details and history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Indicator
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MacroIndicator"
+
+  # ── Risk Analysis ─────────────────────────────────────────────────────────
+  /risk/analyses:
+    get:
+      operationId: listRiskAnalyses
+      tags: [risk]
+      summary: List risk analyses
+      responses:
+        "200":
+          description: Analyses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RiskAnalysis"
+    post:
+      operationId: createRiskAnalysis
+      tags: [risk]
+      summary: Run a risk analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RiskAnalysisInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskAnalysis"
+
+  # ── Financial Ratios ──────────────────────────────────────────────────────
+  /ratios:
+    get:
+      operationId: listRatioLibrary
+      tags: [ratios]
+      summary: List custom financial ratio library
+      responses:
+        "200":
+          description: Ratios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FinancialRatio"
+    post:
+      operationId: createRatio
+      tags: [ratios]
+      summary: Add a custom ratio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinancialRatioInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialRatio"
+
+  # ── Workspaces ────────────────────────────────────────────────────────────
+  /workspaces:
+    get:
+      operationId: listWorkspaces
+      tags: [workspaces]
+      summary: List collaboration workspaces
+      responses:
+        "200":
+          description: Workspaces
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Workspace"
+    post:
+      operationId: createWorkspace
+      tags: [workspaces]
+      summary: Create a workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+
+  /workspaces/{id}/members:
+    get:
+      operationId: listWorkspaceMembers
+      tags: [workspaces]
+      summary: List members of a workspace
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorkspaceMember"
+    post:
+      operationId: addWorkspaceMember
+      tags: [workspaces]
+      summary: Add a member to workspace
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceMemberInput"
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceMember"
+
+  # ── Alerts ────────────────────────────────────────────────────────────────
+  /alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      summary: List alerts (news, market changes, thresholds)
+      responses:
+        "200":
+          description: Alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+    post:
+      operationId: createAlert
+      tags: [alerts]
+      summary: Create an alert rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlertInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  /alerts/{id}:
+    patch:
+      operationId: updateAlert
+      tags: [alerts]
+      summary: Update alert (toggle, threshold, etc.)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlertUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+    delete:
+      operationId: deleteAlert
+      tags: [alerts]
+      summary: Delete an alert
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Audit Trail ───────────────────────────────────────────────────────────
+  /audit:
+    get:
+      operationId: listAuditLogs
+      tags: [audit]
+      summary: List audit trail entries
+      parameters:
+        - name: entityType
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: entityId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Audit logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLog"
+
+  # ── Market Data ───────────────────────────────────────────────────────────
+  /market/quote:
+    get:
+      operationId: getMarketQuote
+      tags: [market]
+      summary: Get real-time quote for a ticker
+      parameters:
+        - name: ticker
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketQuote"
+
+  /market/news:
+    get:
+      operationId: getMarketNews
+      tags: [market]
+      summary: Get news feed for tickers or general market
+      parameters:
+        - name: ticker
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: News items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NewsItem"
+
+  /market/company/{ticker}:
+    get:
+      operationId: getCompanySnapshot
+      tags: [market]
+      summary: Get Bloomberg-style company snapshot
+      parameters:
+        - name: ticker
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Company snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanySnapshot"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +1406,1194 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    # OpenAI
+    OpenaiConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, title, createdAt]
+
+    OpenaiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, conversationId, role, content, createdAt]
+
+    OpenaiConversationInput:
+      type: object
+      properties:
+        title:
+          type: string
+      required: [title]
+
+    OpenaiMessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+        context:
+          type: string
+      required: [content]
+
+    OpenaiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenaiMessage"
+      required: [id, title, createdAt, messages]
+
+    # Financial Models
+    FinancialModel:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [dcf, lbo, ma, comps, precedents, custom]
+        description:
+          type: ["string", "null"]
+        assumptions:
+          type: object
+        outputs:
+          type: object
+        datasetId:
+          type: ["integer", "null"]
+        workspaceId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, name, type, createdAt, updatedAt]
+
+    FinancialModelInput:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [dcf, lbo, ma, comps, precedents, custom]
+        description:
+          type: string
+        assumptions:
+          type: object
+        datasetId:
+          type: integer
+        workspaceId:
+          type: integer
+      required: [name, type]
+
+    FinancialModelUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        assumptions:
+          type: object
+        outputs:
+          type: object
+
+    ModelVersion:
+      type: object
+      properties:
+        id:
+          type: integer
+        modelId:
+          type: integer
+        version:
+          type: integer
+        snapshot:
+          type: object
+        changedBy:
+          type: string
+        changeNote:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, modelId, version, snapshot, changedBy, createdAt]
+
+    ModelsSummary:
+      type: object
+      properties:
+        total:
+          type: integer
+        byType:
+          type: object
+        recentModels:
+          type: array
+          items:
+            $ref: "#/components/schemas/FinancialModel"
+      required: [total, byType, recentModels]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalModels:
+          type: integer
+        activeDatasets:
+          type: integer
+        watchlistCount:
+          type: integer
+        savedAnalyses:
+          type: integer
+        portfolioCount:
+          type: integer
+        activeAlerts:
+          type: integer
+        recentActivity:
+          type: array
+          items:
+            type: object
+        modelsByType:
+          type: object
+      required: [totalModels, activeDatasets, watchlistCount, savedAnalyses, portfolioCount, activeAlerts, recentActivity, modelsByType]
+
+    # Datasets
+    Dataset:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        columns:
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            type: object
+        source:
+          type: string
+          enum: [manual, excel_import, csv_import, api]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, name, columns, rows, source, createdAt, updatedAt]
+
+    DatasetInput:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        columns:
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            type: object
+        source:
+          type: string
+          enum: [manual, excel_import, csv_import, api]
+      required: [name, columns, rows]
+
+    DatasetUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        columns:
+          type: array
+          items:
+            type: string
+        rows:
+          type: array
+          items:
+            type: object
+
+    # Watchlist
+    WatchlistItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        ticker:
+          type: string
+        companyName:
+          type: string
+        sector:
+          type: ["string", "null"]
+        price:
+          type: ["number", "null"]
+        change:
+          type: ["number", "null"]
+        changePercent:
+          type: ["number", "null"]
+        marketCap:
+          type: ["number", "null"]
+        peRatio:
+          type: ["number", "null"]
+        evEbitda:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, ticker, companyName, createdAt]
+
+    WatchlistItemInput:
+      type: object
+      properties:
+        ticker:
+          type: string
+        companyName:
+          type: string
+        sector:
+          type: string
+        price:
+          type: number
+        change:
+          type: number
+        changePercent:
+          type: number
+        marketCap:
+          type: number
+        peRatio:
+          type: number
+        evEbitda:
+          type: number
+      required: [ticker, companyName]
+
+    # Templates
+    ModelTemplate:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [dcf, lbo, ma, comps, precedents]
+        category:
+          type: string
+        description:
+          type: string
+        assumptions:
+          type: object
+        structure:
+          type: object
+        tags:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, type, category, description, createdAt]
+
+    # SEC
+    SecFiling:
+      type: object
+      properties:
+        id:
+          type: string
+        companyName:
+          type: string
+        ticker:
+          type: ["string", "null"]
+        formType:
+          type: string
+        filingDate:
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+      required: [id, companyName, formType, filingDate, description, url]
+
+    SecAnalysisInput:
+      type: object
+      properties:
+        analysisType:
+          type: string
+          enum: [risks, financials, summary, valuation_inputs]
+        ticker:
+          type: string
+        formType:
+          type: string
+        filingUrl:
+          type: string
+      required: [analysisType]
+
+    SavedSecAnalysis:
+      type: object
+      properties:
+        id:
+          type: integer
+        ticker:
+          type: string
+        companyName:
+          type: string
+        formType:
+          type: string
+        analysisType:
+          type: string
+        summary:
+          type: string
+        keyRisks:
+          type: array
+          items:
+            type: string
+        financialHighlights:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, ticker, companyName, formType, analysisType, summary, createdAt]
+
+    # Prompts
+    PromptSuggestion:
+      type: object
+      properties:
+        id:
+          type: integer
+        category:
+          type: string
+        role:
+          type: string
+        title:
+          type: string
+        prompt:
+          type: string
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+      required: [id, category, role, title, prompt, description]
+
+    WorkflowTemplate:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [lbo, ma, dcf, portfolio, research]
+        role:
+          type: string
+          enum: [analyst, investment_banker, private_equity, equity_researcher]
+        description:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkflowStep"
+        estimatedTime:
+          type: string
+      required: [id, name, type, role, description, steps, estimatedTime]
+
+    WorkflowStep:
+      type: object
+      properties:
+        order:
+          type: integer
+        title:
+          type: string
+        prompt:
+          type: string
+        outputType:
+          type: string
+      required: [order, title, prompt, outputType]
+
+    # Portfolios
+    Portfolio:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        totalValue:
+          type: ["number", "null"]
+        currency:
+          type: string
+        holdingsCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, name, currency, holdingsCount, createdAt, updatedAt]
+
+    PortfolioInput:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        currency:
+          type: string
+      required: [name, currency]
+
+    PortfolioUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+
+    Holding:
+      type: object
+      properties:
+        id:
+          type: integer
+        portfolioId:
+          type: integer
+        ticker:
+          type: string
+        companyName:
+          type: string
+        shares:
+          type: number
+        costBasis:
+          type: number
+        currentPrice:
+          type: ["number", "null"]
+        marketValue:
+          type: ["number", "null"]
+        gainLoss:
+          type: ["number", "null"]
+        gainLossPercent:
+          type: ["number", "null"]
+        weight:
+          type: ["number", "null"]
+        sector:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, portfolioId, ticker, companyName, shares, costBasis, createdAt]
+
+    HoldingInput:
+      type: object
+      properties:
+        ticker:
+          type: string
+        companyName:
+          type: string
+        shares:
+          type: number
+        costBasis:
+          type: number
+        currentPrice:
+          type: number
+        sector:
+          type: string
+      required: [ticker, companyName, shares, costBasis]
+
+    PortfolioPerformance:
+      type: object
+      properties:
+        portfolioId:
+          type: integer
+        totalValue:
+          type: number
+        totalCost:
+          type: number
+        totalGainLoss:
+          type: number
+        totalGainLossPercent:
+          type: number
+        topHoldings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Holding"
+        sectorAllocation:
+          type: object
+        performanceHistory:
+          type: array
+          items:
+            type: object
+      required: [portfolioId, totalValue, totalCost, totalGainLoss, totalGainLossPercent, topHoldings, sectorAllocation, performanceHistory]
+
+    # Scenarios
+    Scenario:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        modelId:
+          type: ["integer", "null"]
+        scenarioType:
+          type: string
+          enum: [base, bull, bear, stress, custom]
+        variables:
+          type: object
+        results:
+          type: object
+        description:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, scenarioType, variables, createdAt]
+
+    ScenarioInput:
+      type: object
+      properties:
+        name:
+          type: string
+        modelId:
+          type: integer
+        scenarioType:
+          type: string
+          enum: [base, bull, bear, stress, custom]
+        variables:
+          type: object
+        description:
+          type: string
+      required: [name, scenarioType, variables]
+
+    # Monte Carlo
+    MonteCarloInput:
+      type: object
+      properties:
+        modelId:
+          type: integer
+        iterations:
+          type: integer
+        variables:
+          type: array
+          items:
+            type: object
+        outputMetric:
+          type: string
+      required: [iterations, variables, outputMetric]
+
+    MonteCarloResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        modelId:
+          type: ["integer", "null"]
+        iterations:
+          type: integer
+        mean:
+          type: number
+        median:
+          type: number
+        stdDev:
+          type: number
+        p5:
+          type: number
+        p25:
+          type: number
+        p75:
+          type: number
+        p95:
+          type: number
+        distribution:
+          type: array
+          items:
+            type: number
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, iterations, mean, median, stdDev, p5, p25, p75, p95, distribution, createdAt]
+
+    Simulation:
+      type: object
+      properties:
+        id:
+          type: integer
+        modelId:
+          type: ["integer", "null"]
+        iterations:
+          type: integer
+        outputMetric:
+          type: string
+        mean:
+          type: number
+        p5:
+          type: number
+        p95:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, iterations, outputMetric, mean, p5, p95, createdAt]
+
+    # Transcripts
+    Transcript:
+      type: object
+      properties:
+        id:
+          type: integer
+        ticker:
+          type: string
+        companyName:
+          type: string
+        quarter:
+          type: string
+        year:
+          type: integer
+        content:
+          type: string
+        summary:
+          type: ["string", "null"]
+        sentiment:
+          type: ["string", "null"]
+        keyTopics:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, ticker, companyName, quarter, year, content, createdAt]
+
+    TranscriptInput:
+      type: object
+      properties:
+        ticker:
+          type: string
+        companyName:
+          type: string
+        quarter:
+          type: string
+        year:
+          type: integer
+        content:
+          type: string
+      required: [ticker, companyName, quarter, year, content]
+
+    TranscriptAnalysisInput:
+      type: object
+      properties:
+        analysisType:
+          type: string
+          enum: [sentiment, key_topics, guidance, risks, summary]
+      required: [analysisType]
+
+    # Investment Memos
+    InvestmentMemo:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        type:
+          type: string
+          enum: [investment_memo, pitch_deck, ic_memo, research_note]
+        ticker:
+          type: ["string", "null"]
+        companyName:
+          type: ["string", "null"]
+        content:
+          type: string
+        modelId:
+          type: ["integer", "null"]
+        status:
+          type: string
+          enum: [draft, review, final]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, title, type, content, status, createdAt, updatedAt]
+
+    InvestmentMemoInput:
+      type: object
+      properties:
+        title:
+          type: string
+        type:
+          type: string
+          enum: [investment_memo, pitch_deck, ic_memo, research_note]
+        ticker:
+          type: string
+        companyName:
+          type: string
+        content:
+          type: string
+        modelId:
+          type: integer
+      required: [title, type]
+
+    InvestmentMemoUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        status:
+          type: string
+          enum: [draft, review, final]
+
+    MemoGenerateInput:
+      type: object
+      properties:
+        section:
+          type: string
+        context:
+          type: string
+        modelId:
+          type: integer
+      required: [section]
+
+    # KPIs
+    KpiMetric:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        value:
+          type: ["number", "null"]
+        target:
+          type: ["number", "null"]
+        unit:
+          type: string
+        trend:
+          type: string
+          enum: [up, down, flat]
+        changePercent:
+          type: ["number", "null"]
+        ticker:
+          type: ["string", "null"]
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, name, category, unit, trend, updatedAt]
+
+    KpiMetricInput:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        value:
+          type: number
+        target:
+          type: number
+        unit:
+          type: string
+        ticker:
+          type: string
+      required: [name, category, unit]
+
+    KpiMetricUpdate:
+      type: object
+      properties:
+        value:
+          type: number
+        target:
+          type: number
+        trend:
+          type: string
+          enum: [up, down, flat]
+
+    # Macro
+    MacroIndicator:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        code:
+          type: string
+        value:
+          type: ["number", "null"]
+        previousValue:
+          type: ["number", "null"]
+        change:
+          type: ["number", "null"]
+        unit:
+          type: string
+        frequency:
+          type: string
+        source:
+          type: string
+        lastUpdated:
+          type: string
+          format: date-time
+        history:
+          type: array
+          items:
+            type: object
+      required: [id, name, code, unit, frequency, source, lastUpdated]
+
+    # Risk
+    RiskAnalysis:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        modelId:
+          type: ["integer", "null"]
+        riskType:
+          type: string
+          enum: [market, credit, liquidity, operational, concentration]
+        metrics:
+          type: object
+        findings:
+          type: array
+          items:
+            type: string
+        riskScore:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, riskType, metrics, findings, createdAt]
+
+    RiskAnalysisInput:
+      type: object
+      properties:
+        name:
+          type: string
+        modelId:
+          type: integer
+        riskType:
+          type: string
+          enum: [market, credit, liquidity, operational, concentration]
+        inputs:
+          type: object
+      required: [name, riskType]
+
+    # Ratios
+    FinancialRatio:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+          enum: [profitability, liquidity, leverage, efficiency, valuation, custom]
+        formula:
+          type: string
+        description:
+          type: string
+        benchmark:
+          type: ["number", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+      required: [id, name, category, formula, description]
+
+    FinancialRatioInput:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+          enum: [profitability, liquidity, leverage, efficiency, valuation, custom]
+        formula:
+          type: string
+        description:
+          type: string
+        benchmark:
+          type: number
+        tags:
+          type: array
+          items:
+            type: string
+      required: [name, category, formula, description]
+
+    # Workspaces
+    Workspace:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        memberCount:
+          type: integer
+        modelCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, memberCount, modelCount, createdAt]
+
+    WorkspaceInput:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+      required: [name]
+
+    WorkspaceMember:
+      type: object
+      properties:
+        id:
+          type: integer
+        workspaceId:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [owner, admin, analyst, viewer]
+        joinedAt:
+          type: string
+          format: date-time
+      required: [id, workspaceId, name, email, role, joinedAt]
+
+    WorkspaceMemberInput:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [owner, admin, analyst, viewer]
+      required: [name, email, role]
+
+    # Alerts
+    Alert:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [price_threshold, news, earnings, model_change, kpi_breach]
+        ticker:
+          type: ["string", "null"]
+        condition:
+          type: object
+        isActive:
+          type: boolean
+        lastTriggered:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, name, type, condition, isActive, createdAt]
+
+    AlertInput:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [price_threshold, news, earnings, model_change, kpi_breach]
+        ticker:
+          type: string
+        condition:
+          type: object
+      required: [name, type, condition]
+
+    AlertUpdate:
+      type: object
+      properties:
+        isActive:
+          type: boolean
+        condition:
+          type: object
+
+    # Audit
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        entityType:
+          type: string
+        entityId:
+          type: integer
+        action:
+          type: string
+          enum: [created, updated, deleted, viewed, exported]
+        actor:
+          type: string
+        details:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, entityType, entityId, action, actor, createdAt]
+
+    # Market Data
+    MarketQuote:
+      type: object
+      properties:
+        ticker:
+          type: string
+        companyName:
+          type: string
+        price:
+          type: number
+        change:
+          type: number
+        changePercent:
+          type: number
+        volume:
+          type: number
+        marketCap:
+          type: number
+        high52w:
+          type: number
+        low52w:
+          type: number
+        peRatio:
+          type: ["number", "null"]
+        timestamp:
+          type: string
+          format: date-time
+      required: [ticker, companyName, price, change, changePercent, volume, marketCap, high52w, low52w, timestamp]
+
+    NewsItem:
+      type: object
+      properties:
+        id:
+          type: string
+        headline:
+          type: string
+        summary:
+          type: string
+        source:
+          type: string
+        url:
+          type: string
+        ticker:
+          type: ["string", "null"]
+        publishedAt:
+          type: string
+          format: date-time
+        sentiment:
+          type: string
+          enum: [positive, negative, neutral]
+      required: [id, headline, summary, source, url, publishedAt, sentiment]
+
+    CompanySnapshot:
+      type: object
+      properties:
+        ticker:
+          type: string
+        companyName:
+          type: string
+        sector:
+          type: string
+        industry:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        marketCap:
+          type: number
+        enterpriseValue:
+          type: ["number", "null"]
+        revenue:
+          type: ["number", "null"]
+        ebitda:
+          type: ["number", "null"]
+        netIncome:
+          type: ["number", "null"]
+        peRatio:
+          type: ["number", "null"]
+        evEbitda:
+          type: ["number", "null"]
+        evRevenue:
+          type: ["number", "null"]
+        debtToEquity:
+          type: ["number", "null"]
+        returnOnEquity:
+          type: ["number", "null"]
+        revenueGrowth:
+          type: ["number", "null"]
+        employees:
+          type: ["integer", "null"]
+        headquarters:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+      required: [ticker, companyName, sector, industry, description, price, marketCap]
