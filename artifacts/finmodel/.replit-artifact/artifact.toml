@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "FinModel Pro"
+version = "1.0.0"
+id = "artifacts/finmodel"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21727
+
+[services.development]
+run = "pnpm --filter @workspace/finmodel run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/finmodel", "run", "build" ]
+publicDir = "artifacts/finmodel/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21727"
+BASE_PATH = "/"
